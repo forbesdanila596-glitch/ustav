@@ -1,0 +1,1863 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Устав · Панцергренадёрская дивизия «Великая Германия» (GD)</title>
+<style>
+  :root{
+    --pw: 430px;
+    --ph: 667px;
+    --ink: #2a2418;
+    --paper: #f6efdd;
+    --gold: #b09a5e;
+  }
+
+  *{ box-sizing: border-box; }
+  html,body{ height:100%; }
+
+  body{
+    margin:0;
+    min-height:100vh;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    gap:14px;
+    padding:24px 12px;
+    background:
+      radial-gradient(circle at 50% 20%, #2b3038 0%, #12151a 55%, #07090b 100%);
+    font-family: Georgia, "Times New Roman", serif;
+    overflow-x:hidden;
+  }
+
+  body.dragging{ user-select:none; cursor:grabbing; }
+
+  img{ -webkit-user-drag:none; user-drag:none; }
+
+  .stage{
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    gap:16px;
+    width:100%;
+  }
+
+  /* ---------- Навигация по статьям ---------- */
+  .toc{
+    display:flex;
+    flex-wrap:wrap;
+    justify-content:center;
+    gap:8px;
+    max-width:min(980px, 96vw);
+    padding:10px 12px;
+    border:1px solid rgba(176,154,94,.35);
+    border-radius:14px;
+    background:linear-gradient(180deg, rgba(30,34,40,.88), rgba(14,17,21,.88));
+    box-shadow:0 10px 30px rgba(0,0,0,.55), inset 0 0 24px rgba(176,154,94,.06);
+    position:relative;
+    z-index:9500;
+  }
+  .toc button{
+    font-family:Georgia, "Times New Roman", serif;
+    font-size:12px;
+    letter-spacing:.05em;
+    padding:7px 12px;
+    border-radius:999px;
+    border:1px solid rgba(176,154,94,.45);
+    background:rgba(176,154,94,.08);
+    color:#d8cba6;
+    cursor:pointer;
+    transition:background .2s, color .2s, border-color .2s, transform .1s;
+    white-space:nowrap;
+  }
+  .toc button:hover{
+    background:rgba(176,154,94,.22);
+    color:#f4e9c6;
+    border-color:#b09a5e;
+  }
+  .toc button:active{ transform:translateY(1px); }
+  .toc button.active{
+    background:linear-gradient(180deg,#b09a5e,#8a7538);
+    color:#1a1d18;
+    border-color:#e2d5ab;
+    font-weight:700;
+    box-shadow:0 0 14px rgba(176,154,94,.35);
+  }
+
+  .book-wrap{
+    transition: transform .7s cubic-bezier(.25,.8,.35,1);
+    will-change: transform;
+    filter: drop-shadow(0 30px 60px rgba(0,0,0,.75));
+  }
+
+  .book{
+    position:relative;
+    width: calc(var(--pw) * 2);
+    height: var(--ph);
+    perspective: 2600px;
+    perspective-origin: 50% 50%;
+    transform-style: preserve-3d;
+    -webkit-transform-style: preserve-3d;
+    user-select:none;
+    -webkit-user-select:none;
+    touch-action: pan-y;
+    cursor:grab;
+  }
+  .book:active{ cursor:grabbing; }
+
+  .book::after{
+    content:"";
+    position:absolute;
+    left: calc(var(--pw) - 18px);
+    top:0;
+    width:36px;
+    height:100%;
+    background:linear-gradient(90deg,
+      rgba(0,0,0,0) 0%,
+      rgba(0,0,0,.28) 45%,
+      rgba(0,0,0,.55) 50%,
+      rgba(0,0,0,.28) 55%,
+      rgba(0,0,0,0) 100%);
+    pointer-events:none;
+    z-index:9000;
+    opacity:.85;
+  }
+
+  .leaf{
+    position:absolute;
+    top:0;
+    left: var(--pw);
+    width: var(--pw);
+    height: var(--ph);
+    transform-origin: left center;
+    transform-style: preserve-3d;
+    -webkit-transform-style: preserve-3d;
+    transition: transform .75s cubic-bezier(.25,.8,.35,1);
+    will-change: transform;
+  }
+  .leaf.dragging{ transition: none; }
+
+  .face{
+    position:absolute;
+    inset:0;
+    backface-visibility:hidden;
+    -webkit-backface-visibility:hidden;
+    overflow:hidden;
+  }
+  .face.back{ transform: rotateY(180deg); }
+
+  .page{
+    position:absolute;
+    inset:0;
+    display:flex;
+    flex-direction:column;
+    padding:
+      calc(var(--pw) * 0.035)
+      calc(var(--pw) * 0.042)
+      calc(var(--pw) * 0.055);
+    background: var(--paper);
+    background-image:
+      radial-gradient(circle at 18% 8%, rgba(255,255,255,.75), transparent 55%),
+      radial-gradient(circle at 85% 92%, rgba(150,120,60,.13), transparent 60%),
+      repeating-linear-gradient(0deg, rgba(120,95,45,.025) 0 2px, transparent 2px 4px);
+    color: var(--ink);
+    font-size: 18px;
+    line-height: 1.28;
+    border:1px solid #d9cba6;
+    box-shadow: inset 0 0 44px rgba(120,90,40,.13);
+    overflow-y:auto;
+    scrollbar-width:none;
+    -ms-overflow-style:none;
+  }
+  .page::-webkit-scrollbar{ display:none; width:0; height:0; }
+
+  .pg-head{
+    display:flex;
+    justify-content:space-between;
+    align-items:baseline;
+    font-size:.72em;
+    letter-spacing:.14em;
+    text-transform:uppercase;
+    color:#9c8b62;
+    border-bottom:1px solid #d9cba6;
+    padding-bottom:6px;
+    margin-bottom:10px;
+    flex:none;
+  }
+  .pg-head .gd{ font-weight:700; letter-spacing:.22em; color:#7a6a3c; }
+
+  .pg-num{
+    position:absolute;
+    bottom:10px; left:0; right:0;
+    text-align:center;
+    font-size:.72em;
+    letter-spacing:.16em;
+    color:#a5966f;
+    pointer-events:none;
+  }
+
+  h1{
+    font-size:1.38em;
+    margin:0 0 3px;
+    font-weight:700;
+    letter-spacing:.02em;
+    color:#3a3120;
+  }
+  h2{
+    font-size:.98em;
+    margin:0 0 10px;
+    font-weight:600;
+    color:#6b5c33;
+    letter-spacing:.05em;
+    text-transform:uppercase;
+  }
+  h3{
+    font-size:.94em;
+    margin:13px 0 6px;
+    font-weight:700;
+    color:#3a3120;
+    letter-spacing:.03em;
+  }
+  p{ margin:0 0 8px; text-align:justify; }
+
+  ol, ul{ margin:0 0 8px; padding-left:1.25em; }
+  li{ margin-bottom:4px; text-align:justify; }
+  ol{ list-style:decimal; }
+  ul{ list-style:none; padding-left:0; }
+  ul li{ position:relative; padding-left:1.15em; }
+  ul li::before{
+    content:"▪";
+    position:absolute; left:0; top:0;
+    color:#8a7538;
+    font-size:.9em;
+  }
+
+  .clause{ margin-bottom:8px; }
+  .clause b{ color:#3a3120; }
+
+  .quote{
+    margin:12px 0 8px;
+    padding:10px 14px;
+    border-left:3px solid var(--gold);
+    background:rgba(176,154,94,.10);
+    font-style:italic;
+    font-size:1.03em;
+    text-align:center;
+    letter-spacing:.02em;
+  }
+
+  .note{
+    margin-top:12px;
+    padding:9px 11px;
+    border:1px dashed #c9b98e;
+    background:rgba(176,154,94,.07);
+    font-size:.86em;
+    color:#5d4f2c;
+    line-height:1.35;
+  }
+
+  .small{ font-size:1em; line-height:1.28; }
+  .tight li{ margin-bottom:3px; }
+
+  .cover-face{
+    background:
+      linear-gradient(140deg, #2c302a 0%, #14171a 55%, #1e211d 100%);
+    color:#d8cba6;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    padding:0;
+  }
+  .cover{
+    position:relative;
+    width:100%;
+    height:100%;
+    border:9px solid #1a1d18;
+    box-shadow:
+      inset 0 0 0 1px #6b6242,
+      inset 0 0 70px rgba(0,0,0,.8);
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    gap:3.2%;
+    padding:8% 9%;
+    text-align:center;
+  }
+  .cover::before{
+    content:"";
+    position:absolute;
+    inset:14px;
+    border:1px solid rgba(176,154,94,.35);
+    pointer-events:none;
+  }
+  .cover-top{
+    font-size:.72em;
+    letter-spacing:.42em;
+    text-transform:uppercase;
+    color:#9e8f66;
+  }
+  .emblem{
+    width:38%;
+    aspect-ratio:1/1;
+    display:grid;
+    place-items:center;
+    border:2px solid var(--gold);
+    background:radial-gradient(circle, rgba(176,154,94,.20) 0%, transparent 72%);
+    box-shadow:
+      0 0 34px rgba(176,154,94,.30),
+      inset 0 0 24px rgba(0,0,0,.65);
+    font-size:2.9em;
+    font-weight:700;
+    letter-spacing:.10em;
+    color:#e2d5ab;
+    text-shadow:0 0 18px rgba(176,154,94,.55);
+  }
+
+  .cover .emblem{
+    border: none;
+    background: none;
+    box-shadow: none;
+    aspect-ratio: auto;
+    width: 52%;
+    font-size: 0;
+    text-shadow: none;
+  }
+  .cover .emblem img{
+    width: 100%;
+    height: auto;
+    display: block;
+    object-fit: contain;
+    filter:
+      drop-shadow(0 0 18px rgba(176,154,94,.55))
+      drop-shadow(0 8px 16px rgba(0,0,0,.6));
+  }
+
+  .cover-title{
+    font-size:2.5em;
+    letter-spacing:.30em;
+    font-weight:700;
+    color:#e2d5ab;
+    text-indent:.30em;
+    text-shadow:0 2px 14px rgba(0,0,0,.8);
+  }
+  .cover-rule{
+    width:52%;
+    height:1px;
+    background:linear-gradient(90deg, transparent, var(--gold), transparent);
+  }
+  .cover-sub{
+    font-size:.86em;
+    letter-spacing:.14em;
+    line-height:1.55;
+    text-transform:uppercase;
+    color:#b6a67a;
+  }
+  .cover-bottom{
+    position:absolute;
+    bottom:26px;
+    font-size:.68em;
+    letter-spacing:.34em;
+    color:#8a7c55;
+    text-transform:uppercase;
+  }
+
+  /* ---------- Задняя обложка: только эмблема ---------- */
+  .back-face{
+    background:linear-gradient(140deg, #242822 0%, #101316 100%);
+    color:#a99b71;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    gap:20px;
+    padding:22px 18px;
+    border:9px solid #1a1d18;
+    box-shadow: inset 0 0 0 1px #5c5438, inset 0 0 70px rgba(0,0,0,.8);
+  }
+  .back-face .emblem{
+    border: none;
+    background: none;
+    box-shadow: none;
+    aspect-ratio: auto;
+    width: 50%;
+    font-size: 0;
+    text-shadow: none;
+    flex: none;
+  }
+  .back-face .emblem img{
+    width: 100%;
+    height: auto;
+    display: block;
+    object-fit: contain;
+    filter:
+      drop-shadow(0 0 18px rgba(176,154,94,.55))
+      drop-shadow(0 8px 16px rgba(0,0,0,.6));
+  }
+
+  .ranks{
+    width:100%;
+    border-collapse:collapse;
+    font-size:.82em;
+    line-height:1.25;
+    margin-top:6px;
+    box-shadow:0 1px 0 rgba(90,75,35,.15);
+  }
+  .ranks th{
+    background:linear-gradient(180deg,#4a4636 0%,#2f2d24 100%);
+    color:#f0e3ba;
+    font-size:.92em;
+    font-weight:600;
+    letter-spacing:.08em;
+    text-transform:uppercase;
+    padding:7px 6px;
+    border:1px solid #7a6a3c;
+    text-align:left;
+    vertical-align:middle;
+  }
+  .ranks td{
+    border:1px solid #cbbb90;
+    padding:6px 7px;
+    vertical-align:middle;
+    word-break:break-word;
+    hyphens:auto;
+    text-align:left;
+  }
+  .ranks tbody tr:nth-child(even) td{ background:rgba(150,125,70,.06); }
+  .ranks tbody tr:hover td{ background:rgba(176,154,94,.12); }
+  .ranks td.cat{
+    background:linear-gradient(90deg, rgba(140,120,70,.22), rgba(140,120,70,.08));
+    font-weight:700;
+    color:#3f351d;
+    width:26%;
+    font-size:.94em;
+    letter-spacing:.02em;
+  }
+  .ranks .sep{ color:#a08f5e; margin:0 2px; }
+  .table-cap{
+    font-size:.78em;
+    letter-spacing:.10em;
+    text-transform:uppercase;
+    color:#8a7a52;
+    margin:2px 0 8px;
+  }
+
+  /* ---------- Ссылки-эмблемы подразделений ---------- */
+  .unit-grid{
+    display:grid;
+    grid-template-columns:repeat(2, 1fr);
+    gap:14px;
+    margin-top:14px;
+  }
+  .unit-card{
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    gap:8px;
+    padding:12px 8px;
+    border:1px solid #c9b98e;
+    border-radius:12px;
+    background:rgba(176,154,94,.08);
+    color:#3a3120;
+    text-decoration:none;
+    transition:background .2s, transform .1s, border-color .2s;
+    cursor:pointer;
+  }
+  .unit-card:hover{
+    background:rgba(176,154,94,.20);
+    border-color:#b09a5e;
+    transform:translateY(-2px);
+  }
+  .unit-emblem{
+    width:92px;
+    height:92px;
+    display:block;
+    filter:drop-shadow(0 4px 8px rgba(0,0,0,.25));
+  }
+  .unit-name{
+    font-size:.82em;
+    line-height:1.25;
+    text-align:center;
+    letter-spacing:.04em;
+    text-transform:uppercase;
+    color:#5d4f2c;
+    font-weight:700;
+  }
+
+  .doc-links{
+    margin-top:10px;
+    padding:10px 12px;
+    border:1px solid #c9b98e;
+    background:rgba(176,154,94,.07);
+    font-size:.86em;
+    line-height:1.35;
+  }
+  .doc-links a{
+    color:#5d4f2c;
+    text-decoration:underline;
+    word-break:break-all;
+  }
+  .doc-links a:hover{ color:#2a2418; }
+
+  .ps{
+    margin-top:18px;
+    padding-top:10px;
+    border-top:1px solid #d9cba6;
+    font-size:.86em;
+    line-height:1.4;
+    color:#5d4f2c;
+  }
+
+  .controls{
+    display:flex;
+    align-items:center;
+    gap:16px;
+    font-family:Georgia, serif;
+    color:#9c8f6a;
+    font-size:13px;
+    letter-spacing:.18em;
+  }
+  .controls button{
+    width:36px; height:36px;
+    border-radius:50%;
+    border:1px solid #5c5438;
+    background:rgba(176,154,94,.08);
+    color:#c9b98e;
+    font-size:18px;
+    line-height:1;
+    cursor:pointer;
+    transition:.2s;
+  }
+  .controls button:hover:not(:disabled){
+    background:rgba(176,154,94,.22);
+    color:#f0e3ba;
+    border-color:#b09a5e;
+  }
+  .controls button:disabled{ opacity:.28; cursor:default; }
+
+  .hint{
+    font-size:11px;
+    letter-spacing:.14em;
+    color:#6f6549;
+    text-transform:uppercase;
+    text-align:center;
+  }
+
+  /* ---------- Скролл-контейнеры страниц (без видимых полос) ---------- */
+  .face.scroller{
+    overflow-y:auto;
+    overflow-x:hidden;
+    background:#14171a;
+    scrollbar-width:none;         /* Firefox */
+    -ms-overflow-style:none;      /* IE / старый Edge */
+    touch-action: pan-y;
+  }
+  .face.scroller::-webkit-scrollbar{
+    display:none;
+    width:0;
+    height:0;
+  }
+  .face.scroller > .page{
+    position:relative;
+    inset:auto;
+    min-height:100%;
+    overflow:visible;
+    margin:0;
+  }
+
+  @media (max-width: 560px){
+    body{ padding:14px 8px; gap:10px; }
+    .hint{ display:none; }
+    .controls{ gap:12px; }
+    .toc{ gap:6px; padding:8px; }
+    .toc button{ font-size:11px; padding:6px 10px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="stage">
+
+  <!-- ================= НАВИГАЦИЯ ПО СТАТЬЯМ ================= -->
+  <div class="toc" id="toc">
+    <button data-goto="0">Обложка</button>
+    <button data-goto="1">Статья 1 · Общие положения</button>
+    <button data-goto="2">Статья 2 · Субординация</button>
+    <button data-goto="3">Статья 3 · Звания</button>
+    <button data-goto="4">Статья 4 · Терминология</button>
+    <button data-goto="5">Статья 5 · ДВС</button>
+    <button data-goto="8">Статья 6 · Строевая</button>
+    <button data-goto="11">Статья 7 · Подразделения</button>
+    <button data-goto="12">Статья 8 · Гренадерский полк</button>
+    <button data-goto="13">Статья 9 · Танковый полк</button>
+    <button data-goto="15">Статья 10 · Артиллерийский полк</button>
+    <button data-goto="16">Статья 11 · Жандармерия</button>
+    <button data-goto="17">Статья 12 · RP-отыгровки</button>
+    <button data-goto="19">Статья 13 · Заключительные</button>
+    <button data-goto="19">Присяга</button>
+  </div>
+
+  <div class="book-wrap" id="bookWrap">
+    <div class="book" id="book">
+
+      <!-- ================= ЛИСТ 0 : ОБЛОЖКА / СТР. 2 (СТАТЬЯ 1) ================= -->
+      <div class="leaf">
+        <div class="face front cover-face">
+          <div class="cover">
+            <div class="cover-top">Panzergrenadier-Division</div>
+            <div class="emblem">
+              <img
+                src="https://commons.wikimedia.org/wiki/Special:FilePath/%E2%80%9EGro%C3%9Fdeutschland%E2%80%9D-Division_%28Wehrmacht%29.svg"
+                alt="Эмблема дивизии «Великая Германия»"
+              />
+            </div>
+            <div class="cover-title">УСТАВ</div>
+            <div class="cover-rule"></div>
+            <div class="cover-sub">
+              Панцергренадёрская дивизия<br>«Великая Германия»
+            </div>
+            <div class="cover-bottom">Grossdeutschland</div>
+          </div>
+        </div>
+
+        <div class="face back page">
+          <div class="pg-head">
+            <span class="gd">GD</span>
+            <span>Устав · Великая Германия</span>
+          </div>
+
+          <h1>Статья 1</h1>
+          <h2>Общие положения</h2>
+
+          <div class="clause"><b>1.1.</b> Золотые правила военнослужащего дивизии «Великая Германия»:</div>
+
+          <ol class="tight">
+            <li>Надлежаще соблюдать нормативно-правовые акты Германского рейха.</li>
+            <li>Оставлять ежедневный отчёт о проделанной работе.</li>
+            <li>Носить уставную униформу, соответствующую своему рангу.</li>
+            <li>Иметь при себе документ, подтверждающий принадлежность к дивизии.</li>
+            <li>Знать имена, фамилии и звания своих прямых командиров.</li>
+            <li>До самой смерти защищать суверенитет Германского рейха.</li>
+          </ol>
+
+          <div class="clause" style="margin-top:10px;"><b>1.2.</b> Каждый военнослужащий обязан знать и соблюдать воинский устав «Великой Германии», действующие регламенты и документы формирования.</div>
+
+          <div class="note">
+            Настоящий Устав является основным внутренним документом дивизии.
+            Его положения обязательны для всего личного состава независимо от звания и должности.
+          </div>
+
+          <div class="pg-num">2</div>
+        </div>
+      </div>
+
+      <!-- ================= ЛИСТ 1 : СТР. 3 / СТР. 4 (СТАТЬЯ 1 ПРОДОЛЖЕНИЕ) ================= -->
+      <div class="leaf">
+        <div class="face front page">
+          <div class="pg-head">
+            <span class="gd">GD</span>
+            <span>Устав · Великая Германия</span>
+          </div>
+
+          <div class="clause"><b>1.3.</b> Обязанности военнослужащего:</div>
+
+          <ul class="tight">
+            <li>Нести воинскую службу и исполнять долг перед Германией.</li>
+            <li>Здраво и объективно оценивать различные ситуации; быть готовым к непредвиденным и сложным ситуациям, требующим незамедлительного решения.</li>
+            <li>Самосовершенствоваться, оттачивать воинское мастерство, содержать вооружение и военную технику в постоянной готовности к применению и бережно относиться к военному имуществу.</li>
+            <li>Заботиться о своём здоровье и здоровье других военнослужащих, воздерживаться от вредных привычек (курения, употребления алкоголя), не допускать употребления наркотических средств.</li>
+            <li>Дорожить товариществом военнослужащих, не щадя своей жизни выручать их из опасности, помогать словом и делом.</li>
+            <li>Соблюдать воинский этикет по отношению к другим военнослужащим.</li>
+          </ul>
+
+          <div class="pg-num">3</div>
+        </div>
+
+        <div class="face back page">
+          <div class="pg-head">
+            <span class="gd">GD</span>
+            <span>Устав · Великая Германия</span>
+          </div>
+
+          <ul class="tight">
+            <li>Знать в лицо (по званию и должности) своих сослуживцев и начальников.</li>
+            <li>Находиться на территории воинской части в течение всего времени несения воинской службы.</li>
+            <li>Освобождаться от занятий только по приказу старшего по званию либо при наличии увольнительной.</li>
+            <li>Применять оружие только в регламентированных случаях.</li>
+            <li>Носить служебную униформу, предписанную уставом, в служебное время и поддерживать её в чистоте и порядке.</li>
+            <li>Уходить из подразделения только после уведомления командного состава и объяснения причины ухода.</li>
+          </ul>
+
+          <div class="clause" style="margin-top:10px;"><b>1.4.</b> Главный принцип:</div>
+          <div class="quote">«Всё, что не разрешено — запрещено.»</div>
+
+          <div class="pg-num">4</div>
+        </div>
+      </div>
+
+      <!-- ================= ЛИСТ 2 : СТР. 5 (СТАТЬЯ 2) / СТР. 6 (СТАТЬЯ 3) ================= -->
+      <div class="leaf">
+        <div class="face front page">
+          <div class="pg-head">
+            <span class="gd">GD</span>
+            <span>Устав · Великая Германия</span>
+          </div>
+
+          <h1>Статья 2</h1>
+          <h2>Субординация</h2>
+
+          <div class="clause"><b>2.1.</b> Субординация обязывает подчинение между бойцами и командующим составом, согласно их званию и должности.</div>
+          <div class="clause"><b>2.2.</b> Соблюдать приказы старшего по званию беспрекословно.</div>
+          <div class="clause"><b>2.3.</b> Поддерживать и соблюдать официальные нормы общения со старшим по званию:</div>
+
+          <ul class="tight">
+            <li>При разговоре со старшим по званию необходимо стоять ровно, руки по швам, голову держать ровно.</li>
+            <li>Запрещается перебивать, делать замечания, влезать в разговор по отношению к старшему по званию.</li>
+            <li>При обращении к старшему по званию необходимо спросить разрешение: «Господин (герр) [звание], разрешите обратиться?».</li>
+            <li>Исполнять воинское приветствие вышестоящим по званию и без ответного воинского приветствия или команды.</li>
+            <li>В случае если военнослужащий сидит, ему необходимо встать и исполнить воинское приветствие.</li>
+            <li>При входе в кабинет старшего по званию постучать в дверь и спросить разрешения; после входа в помещение исполнить воинское приветствие.</li>
+            <li>Запрещено проявлять жестокость и зверства, будучи в рядах формирования — это не по-товарищески.</li>
+          </ul>
+
+          <div class="pg-num">5</div>
+        </div>
+
+        <div class="face back page">
+          <div class="pg-head">
+            <span class="gd">GD</span>
+            <span>Устав · Великая Германия</span>
+          </div>
+
+          <h1>Статья 3</h1>
+          <h2>Звания</h2>
+
+          <div class="clause"><b>3.1.</b> В дивизии «Великая Германия» используются звания Вермахта. Соответствие и иерархия приведены в таблице.</div>
+          <div class="clause"><b>3.2.</b> Ношение знаков различия и формы одежды должно строго соответствовать присвоенному званию.</div>
+
+          <div class="table-cap">Таблица 1 · Система званий Вермахта</div>
+
+          <table class="ranks">
+            <thead>
+              <tr>
+                <th>Категория</th>
+                <th>Звание</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="cat">Рядовой состав</td>
+                <td>Шутце<span class="sep">·</span>Обер-шутце<span class="sep">·</span>Гефрайтер<span class="sep">·</span>Обер-гефрайтер<span class="sep">·</span>Штабс-гефрайтер</td>
+              </tr>
+              <tr>
+                <td class="cat">Унтер-офицерский состав</td>
+                <td>Унтер-Офицер<span class="sep">·</span>Фельдфебель<span class="sep">·</span>Обер-фельдфебель<span class="sep">·</span>Гаупт-фельдфебель<span class="sep">·</span>Штабс-фельдфебель</td>
+              </tr>
+              <tr>
+                <td class="cat">Обер-офицерский состав</td>
+                <td>Лейтенант<span class="sep">·</span>Обер-лейтенант<span class="sep">·</span>Гауптман</td>
+              </tr>
+              <tr>
+                <td class="cat">Штабс-офицерский состав</td>
+                <td>Майор<span class="sep">·</span>Оберст-лейтенант<span class="sep">·</span>Оберст</td>
+              </tr>
+              <tr>
+                <td class="cat">Генеральский состав</td>
+                <td>Генерал-майор<span class="sep">·</span>Генерал-лейтенант<span class="sep">·</span>Генерал [рода войск]<span class="sep">·</span>Генерал-оберст<span class="sep">·</span>Генерал-фельдмаршал<span class="sep">·</span>Рейхсмаршал</td>
+              </tr>
+            </tbody>
+          </table>
+
+          <div class="pg-num">6</div>
+        </div>
+      </div>
+
+      <!-- ================= ЛИСТ 3 : СТР. 7 (СТАТЬЯ 3 ПРОДОЛЖЕНИЕ) / СТР. 8 (СТАТЬЯ 4) ================= -->
+      <div class="leaf">
+        <div class="face front page">
+          <div class="pg-head">
+            <span class="gd">GD</span>
+            <span>Устав · Великая Германия</span>
+          </div>
+
+          <div class="note">
+            Звание <b>Гаупт-фельдфебель</b> присуждается только полковым старшинам.
+          </div>
+
+          <div class="note">
+            Звание Рейхсмаршал является высшим в представленной иерархии.
+            Ношение знаков различия и формы одежды должно строго соответствовать присвоенному званию.
+          </div>
+
+          <div class="pg-num">7</div>
+        </div>
+
+        <div class="face back page">
+          <div class="pg-head">
+            <span class="gd">GD</span>
+            <span>Устав · Великая Германия</span>
+          </div>
+
+          <h1>Статья 4</h1>
+          <h2>Терминология и кодировки</h2>
+
+          <div class="clause"><b>4.1.</b> Термины и коды, используемые в служебной переписке и докладах:</div>
+
+          <ul class="tight">
+            <li><b>ВЧ</b> — Воинская часть.</li>
+            <li><b>ГШВ</b> — Генеральный Штаб Вермахта.</li>
+            <li><b>РВД</b> — Рейхсминистерство Внутренних Дел.</li>
+            <li><b>КХО</b> — Комната хранения оружия.</li>
+            <li><b>Груз 100</b> — боеприпасы.</li>
+            <li><b>Груз 200</b> — мёртвый.</li>
+            <li><b>Груз 300</b> — раненный.</li>
+            <li><b>Груз 400</b> — контуженный.</li>
+            <li><b>Груз 500</b> — дезертир.</li>
+            <li><b>Груз 600</b> — военнопленный.</li>
+            <li><b>Груз 700</b> — материально ценный груз (произведения искусства, ценные металлы, денежные средства и т.п.).</li>
+            <li><b>Груз 800</b> — особый вид вооружения, к которому требуется особый контроль (хим/био оружие).</li>
+          </ul>
+
+          <div class="pg-num">8</div>
+        </div>
+      </div>
+
+      <!-- ================= ЛИСТ 4 : СТР. 9 (СТАТЬЯ 4 ПРОДОЛЖЕНИЕ) / СТР. 10 (СТАТЬЯ 5) ================= -->
+      <div class="leaf">
+        <div class="face front page">
+          <div class="pg-head">
+            <span class="gd">GD</span>
+            <span>Устав · Великая Германия</span>
+          </div>
+
+          <div class="note">
+            Кодировки применяются в докладах, радиосвязи и служебных записках.
+            При передаче кодов необходимо соблюдать установленный порядок и не допускать искажения формулировок.
+          </div>
+
+          <div class="pg-num">9</div>
+        </div>
+
+        <div class="face back page">
+          <div class="pg-head">
+            <span class="gd">GD</span>
+            <span>Устав · Великая Германия</span>
+          </div>
+
+          <h1>Статья 5</h1>
+          <h2>Дежурно-вахтенная служба</h2>
+
+          <div class="clause"><b>5.1.</b> Дежурный по дивизии назначается из числа офицеров или унтер-офицеров, командиров полков или по старшинству воинского звания. Дежурный по дивизии отвечает за своевременное оповещение подразделений и управления дивизии об объявлении тревоги, за поддержание внутреннего порядка в дивизии и несение службы ДВС, а также за сохранность пистолетов и боеприпасов дивизии. Дежурный по дивизии подчиняется командиру дивизии. Дежурному по дивизии подчиняются все военнослужащие.</div>
+
+          <div class="clause"><b>5.2.</b> Дежурный по дивизии обязан:</div>
+
+          <ul class="tight">
+            <li>При получении сигнала тревоги немедленно подать сигнал на подъём подразделений, доложить командиру и начальнику штаба дивизии, оповестить заместителей командира и других должностных лиц дивизии; до их прибытия осуществлять руководство подразделениями.</li>
+            <li>Проверять не реже двух раз за час несение службы ДВС и соблюдение внутреннего порядка в подразделениях. Принимать меры по предупреждению преступлений и дисциплинарных проступков с привлечением при необходимости жандармерии.</li>
+            <li>Знать местонахождение командира дивизии, немедленно докладывать ему обо всех происшествиях в дивизии.</li>
+            <li>Находиться на территории воинской части. Разрешено отправляться по служебным делам, оставлять за себя помощника и сообщать ему, куда и на какое время отлучился.</li>
+          </ul>
+
+          <div class="pg-num">10</div>
+        </div>
+      </div>
+
+      <!-- ================= ЛИСТ 5 : СТР. 11 / СТР. 12 (СТАТЬЯ 5 ПРОДОЛЖЕНИЕ) ================= -->
+      <div class="leaf">
+        <div class="face front page">
+          <div class="pg-head">
+            <span class="gd">GD</span>
+            <span>Устав · Великая Германия</span>
+          </div>
+
+          <ul class="tight">
+            <li>Знать районы учебных полей, а также какие полки и где проводят занятия, тренировки.</li>
+            <li>Иметь сведения о наличии личного состава полка, а также о расходе машин, докладывать командиру дивизии о случаях задержки их в рейсе, принимать меры к розыску и возвращению машин в парк.</li>
+            <li>Следить за внешним видом военнослужащих, проходящих военную службу.</li>
+            <li>Следить за чистотой и порядком в казармах и в расположении дивизии.</li>
+            <li>Встречать при прибытии командира дивизии, подавать команду «Смирно» и докладывать ему. Например: «Герр Майор. Во время моего дежурства происшествий не случилось (или случилось то-то). Дежурный по дивизии лейтенант Joseph».</li>
+          </ul>
+
+          <div class="clause"><b>5.3.</b> Дежурный по контрольно-пропускному пункту назначается из числа унтер-офицеров или гефрайтеров. Отвечает за соблюдение пропускного режима при входе прибывающих на территорию дивизии лиц (выходе убывающих с территории дивизии лиц), а также при выносе (вносе) и вывозе (ввозе) имущества. Дежурный по контрольно-пропускному пункту подчиняется дежурному по дивизии. Дежурному по контрольно-пропускному пункту подчиняются его помощники.</div>
+
+          <div class="pg-num">11</div>
+        </div>
+
+        <div class="face back page">
+          <div class="pg-head">
+            <span class="gd">GD</span>
+            <span>Устав · Великая Германия</span>
+          </div>
+
+          <div class="clause"><b>5.4.</b> Дежурный по контрольно-пропускному пункту обязан:</div>
+
+          <ul class="tight">
+            <li>Доложить о заступлении по следующему образцу. Образец: <b>/f Фамилия | Деж.по КПП | заступил на пост | Кол-во помощников: | Доклад окончен.</b></li>
+            <li>Проверять документы, удостоверяющие личность прибывающих на территорию воинской части, выдавать разовые пропуска с разрешения лиц, список которых утверждён командиром дивизии, по указаниям дежурного по дивизии.</li>
+            <li>Докладывать дежурному по дивизии о тех лицах, в достоверности документов которых он сомневается.</li>
+            <li>Находиться на контрольно-пропускном пункте, отлучаясь исключительно по делам службы с разрешения дежурного по дивизии, оставлять за себя помощника.</li>
+            <li>Контролировать правильность несения службы своих помощников.</li>
+            <li>По прибытии своих непосредственных начальников, командира дивизии и его заместителей встречать их и представляться им. Пример: подаётся команда «Смирно», «Герр майор. Докладывает дежурный по контрольно-пропускному пункту унтер-офицер Rosenkrantz — за время вашего отсутствия происшествий не произошло, доклад окончен». Подаётся команда «Вольно». Затем он немедленно докладывает о прибывших дежурному по дивизии.</li>
+          </ul>
+
+          <div class="pg-num">12</div>
+        </div>
+      </div>
+
+      <!-- ================= ЛИСТ 6 : СТР. 13 / СТР. 14 (СТАТЬЯ 5 ПРОДОЛЖЕНИЕ) ================= -->
+      <div class="leaf">
+        <div class="face front page">
+          <div class="pg-head">
+            <span class="gd">GD</span>
+            <span>Устав · Великая Германия</span>
+          </div>
+
+          <div class="clause"><b>5.5.</b> Помощник дежурного по контрольно-пропускному пункту назначается из числа обер-панцергренадеров или панцергренадеров. Он подчиняется дежурному по контрольно-пропускному пункту. Помощник дежурного по контрольно-пропускному пункту безотлучно находится на контрольно-пропускном пункте и отвечает за правильность пропуска на территорию дивизии прибывающих лиц, а также за правильность выноса (вноса) или вывоза (ввоза) какого-либо имущества.</div>
+
+          <div class="clause"><b>5.6.</b> Помощник дежурного по контрольно-пропускному пункту обязан:</div>
+
+          <ul class="tight">
+            <li>Пропускать военнослужащих своей дивизии, проходящих военную службу, — по удостоверениям личности военнослужащих, а если он знает их в лицо — без их предъявления.</li>
+            <li>Проверять по материальному пропуску (путевому листу) при выносе (вносе) или вывозе (ввозе) имущества, что именно и в каком количестве (число мест) разрешено пронести или провезти; пропускать только те машины, которые имеют путевые листы.</li>
+            <li>Докладывать дежурному по контрольно-пропускному пункту о лицах с просроченными пропусками и в достоверности документов которых он сомневается.</li>
+            <li>Немедленно докладывать дежурному по контрольно-пропускному пункту о прибытии командира полка, его заместителей, а также военнослужащих не своей воинской части.</li>
+          </ul>
+
+          <div class="pg-num">13</div>
+        </div>
+
+        <div class="face back page">
+          <div class="pg-head">
+            <span class="gd">GD</span>
+            <span>Устав · Великая Германия</span>
+          </div>
+
+          <div class="clause"><b>5.7.</b> Дежурный по КПП и его помощники несут службу согласно общевойсковому уставу о несении караульно-постовой службы, а также строго соблюдают регламенты прохода на воинский объект.</div>
+
+          <div class="clause"><b>5.8.</b> При заступлении на пост военнослужащие обязаны:</div>
+
+          <ul class="tight">
+            <li>Держать оружие в руках на предохранителе.</li>
+            <li>Пропускать людей согласно регламенту прохода на военный объект.</li>
+            <li>Докладывать каждые 10 минут о ситуации на посту старшему по военному объекту / старшему в формировании.</li>
+            <li>Следить за безопасностью на посту.</li>
+            <li>Уведомлять о становлении / уходе с поста.</li>
+          </ul>
+
+          <div class="clause"><b>5.9.</b> На посту помощникам и дежурному по КПП категорически запрещается:</div>
+
+          <ul class="tight">
+            <li>Покидать свой пост без приказа и уведомления.</li>
+            <li>Спать на посту.</li>
+            <li>Пить, курить, отвлекаться от своей работы.</li>
+            <li>Пропускать на военный объект без проверки документов.</li>
+          </ul>
+
+          <div class="pg-num">14</div>
+        </div>
+      </div>
+
+      <!-- ================= ЛИСТ 7 : СТР. 15 / СТР. 16 (СТАТЬЯ 5 ОКОНЧАНИЕ) ================= -->
+      <div class="leaf">
+        <div class="face front page">
+          <div class="pg-head">
+            <span class="gd">GD</span>
+            <span>Устав · Великая Германия</span>
+          </div>
+
+          <div class="clause"><b>5.10.</b> Военнослужащие, заступившие на пост, имеют право:</div>
+
+          <ul class="tight">
+            <li>В случае явного нападения на патрульного или охраняемый объект применять оружие без предупреждения, кроме перечня исключений из регламента прохода на военный объект (в остальных случаях применения оружия предшествуют команды).</li>
+            <li>При входе на охраняемую территорию военнослужащие / сотрудники правоохранительных структур обязаны показать документы постовому. Исключение: Правительство.</li>
+            <li>Задерживать людей в случае подозрения угрозы (отказ проверки документов, попытка заговорить постового, длительное слежение за постом и т.д.). Исключение: Правительство, ГШВ, ПШРФСС, РСХА.</li>
+            <li>Обыскивать транспорт. Исключение: Правительство, ГШВ, РСХА, ПШРФСС.</li>
+          </ul>
+
+          <div class="clause"><b>5.11.</b> Проход на охраняемую / закрытую территорию запрещается гражданским лицам, военнослужащим и сотрудникам правоохранительных структур, находящимся в гражданской одежде. Исключение: Правительство.</div>
+
+          <div class="clause"><b>5.12.</b> Регламент проверки лиц на транспортных средствах:</div>
+
+          <ol class="tight">
+            <li>Остановить транспортное средство перед шлагбаумом.</li>
+            <li>Потребовать выйти лиц из транспортного средства.</li>
+            <li>Проверить документы лиц транспортного средства.</li>
+            <li>Задать несколько уточняющих вопросов. Пример: «Откуда/куда идёте? С какой целью? К кому/куда идёте?» и др.</li>
+            <li>Обыскать лиц транспортного средства.</li>
+            <li>Обыскать транспортное средство (салон изнутри, капот, багажник, днище ТС, зона между крыльями и колёсами ТС и диски).</li>
+            <li>При положительном итоге всех этапов проверки лица и транспорт допускаются до въезда/выезда.</li>
+          </ol>
+
+          <div class="pg-num">15</div>
+        </div>
+
+        <div class="face back page">
+          <div class="pg-head">
+            <span class="gd">GD</span>
+            <span>Устав · Великая Германия</span>
+          </div>
+
+          <div class="clause"><b>5.13.</b> Регламент проверки лиц, проходящих пешим ходом:</div>
+
+          <ol class="tight">
+            <li>Остановить лиц в отдалении у КПП (~1,5 метра).</li>
+            <li>Проверить документы у проверяемого лица.</li>
+            <li>Обыскать проверяемое лицо.</li>
+            <li>Осмотреть личные вещи проверяемого лица (при наличии).</li>
+            <li>Задать несколько уточняющих вопросов. Пример: «Откуда/куда идёте? С какой целью? К кому/куда идёте?» и др.</li>
+            <li>При положительном итоге всех этапов проверки лицо допускается до входа/выхода.</li>
+          </ol>
+
+          <div class="pg-num">16</div>
+        </div>
+      </div>
+
+      <!-- ================= ЛИСТ 8 : СТР. 17 / СТР. 18 (СТАТЬЯ 6) ================= -->
+      <div class="leaf">
+        <div class="face front page">
+          <div class="pg-head">
+            <span class="gd">GD</span>
+            <span>Устав · Великая Германия</span>
+          </div>
+
+          <h1>Статья 6</h1>
+          <h2>Строевая подготовка</h2>
+
+          <div class="clause"><b>6.1.</b> Основные положения:</div>
+
+          <ul class="tight">
+            <li><b>Шеренга</b> — строй, в котором военнослужащие размещены один возле другого на одной линии на установленных интервалах.</li>
+            <li><b>Колонна</b> — строй, в котором военнослужащие расположены в затылок друг другу.</li>
+            <li><b>Фланг</b> — правая (левая) оконечность строя относительно его самого. При поворотах строя названия флангов не изменяются.</li>
+            <li><b>Фронт</b> — сторона строя, к которой военнослужащие обращены лицом или где находится командующий строем.</li>
+          </ul>
+
+          <div class="pg-num">17</div>
+        </div>
+
+        <div class="face back page">
+          <div class="pg-head">
+            <span class="gd">GD</span>
+            <span>Устав · Великая Германия</span>
+          </div>
+
+          <ul class="tight">
+            <li><b>Тыльная сторона строя / тыл</b> — сторона, противоположная фронту строя.</li>
+            <li><b>Ширина строя</b> — расстояние между флангами.</li>
+            <li><b>Направляющий</b> — крайний военнослужащий с правого фланга.</li>
+            <li><b>Командующий строя</b> — организатор и/или управляющий строя. Для получения командования строем требуется быть первоначальным организатором строя или получить разрешение на командование по принципу передачи командования другому. Тот, кто не является командующим строя, не имеет права управлять строем; для этого командующий строем дублирует отдаваемую команду.</li>
+            <li><b>Замыкающий строя</b> — военнослужащий, находящийся в конце строя, на противоположной стороне от направляющего, как правило — на левом фланге в шеренге или в хвосте колонны при движении.</li>
+          </ul>
+
+          <div class="pg-num">18</div>
+        </div>
+      </div>
+
+      <!-- ================= ЛИСТ 9 : СТР. 19 / СТР. 20 (СТАТЬЯ 6 ПРОДОЛЖЕНИЕ) ================= -->
+      <div class="leaf">
+        <div class="face front page">
+          <div class="pg-head">
+            <span class="gd">GD</span>
+            <span>Устав · Великая Германия</span>
+          </div>
+
+          <div class="clause"><b>6.2.</b> Строевые команды:</div>
+
+          <ul class="tight">
+            <li><b>Нале-ВО</b> — команда осуществляется поворотом на 90 градусов через левое плечо.</li>
+            <li><b>Напра-ВО</b> — команда осуществляется поворотом на 90 градусов через правое плечо.</li>
+            <li><b>Кру-ГОМ</b> — команда осуществляется поворотом на 180 градусов через левое плечо.</li>
+            <li><b>По фронту</b> — при выполнении команды военнослужащий поворачивается через левое плечо к фронту строя.</li>
+            <li><b>По тылу</b> — при выполнении команды военнослужащий поворачивается через левое плечо к тылу строя.</li>
+          </ul>
+
+          <div class="pg-num">19</div>
+        </div>
+
+        <div class="face back page">
+          <div class="pg-head">
+            <span class="gd">GD</span>
+            <span>Устав · Великая Германия</span>
+          </div>
+
+          <ul class="tight">
+            <li><b>Сомкнуться</b> — при выполнении команды военнослужащий (искл. направляющий) поворачивается на 90 градусов через правое плечо и идёт вперёд, пока не упрётся во впередистоящего, после чего встаёт по фронту. Командующий строем может дать команду «сомкнуться по левостоящему»; при выполнении этой команды военнослужащий (искл. направляющий с левого фланга) поворачивается не через правое, а через левое плечо и далее действует по методике выше.</li>
+            <li><b>Шагом марш</b> — при выполнении команды строй начинает движение походным шагом в указанное командующим строем направление. Если направление не указано — строй двигается в направлении фронта.</li>
+            <li><b>Строевым шагом марш</b> — то же самое, что «шагом марш», но движение осуществляется строевым шагом (на ALT'е).</li>
+            <li><b>Левое/правое плечо вперёд</b> — при выполнении команды направляющий движущегося строя выполняет поворот на 90 градусов через левое/правое плечо, при этом не останавливаясь; остальная ширина строя так же продолжает движение за направляющим.</li>
+            <li><b>На месте</b> — команда осуществляется остановкой движущегося строя и продолжением выполнения маршировки.</li>
+            <li><b>На месте, стой</b> — команда осуществляется полной остановкой движущегося строя.</li>
+            <li><b>Отставить</b> — отмена последнего названного приказа и возвращение военнослужащих в положение, занимаемое до выполнения команды.</li>
+            <li><b>Становись</b> — построение строя, перед которым указывается порядок построения.</li>
+            <li><b>Равнение на…</b> — перемещение фронта строя на указанное место командующим строем.</li>
+            <li><b>Автоматы на грудь</b> — достаётся основное оружие и приводится в положение «на предохранителе».</li>
+            <li><b>Пистолеты на пояс</b> — достаётся вторичное оружие и приводится в положение «на предохранителе».</li>
+          </ul>
+
+          <div class="pg-num">20</div>
+        </div>
+      </div>
+
+      <!-- ================= ЛИСТ 10 : СТР. 21 / СТР. 22 (СТАТЬЯ 6 ОКОНЧАНИЕ) ================= -->
+      <div class="leaf">
+        <div class="face front page">
+          <div class="pg-head">
+            <span class="gd">GD</span>
+            <span>Устав · Великая Германия</span>
+          </div>
+
+          <div class="clause"><b>6.3.</b> Стрелковые команды:</div>
+
+          <ul class="tight">
+            <li><b>Внимание!</b> — достать оружие из-за спины и поставить оружие на предохранитель.</li>
+            <li><b>Готовься!</b> — снять оружие с предохранителя и навести оружие на цель или направление.</li>
+            <li><b>Целься!</b> — прицелиться на цель, обозначенную командующим.</li>
+            <li><b>Огонь!</b> — произвести выстрелы.</li>
+            <li><b>Не стрелять!</b> — прекратить стрельбу.</li>
+            <li><b>Перезарядить/зарядить</b> — перезарядить оружие.</li>
+            <li><b>Поставить на предохранитель!</b> — поставить оружие на предохранитель.</li>
+            <li><b>Оружие за спину/на плечо</b> — взять вместо оружия руки-ключи.</li>
+            <li><b>Вспышка слева/справа/сзади/спереди!</b> — означает укрыться или отбежать от взрыва в противоположную сторону от «вспышки».</li>
+          </ul>
+
+          <div class="pg-num">21</div>
+        </div>
+
+        <div class="face back page">
+          <div class="pg-head">
+            <span class="gd">GD</span>
+            <span>Устав · Великая Германия</span>
+          </div>
+
+          <div class="clause"><b>6.4.</b> Выполнение команды «На первый-второй, рассчитайсь»:</div>
+          <p class="small">При выполнении строевой команды «На первый-второй, рассчитайсь» правостоящий боец поворачивается к левостоящему бойцу и произносит свой номер, после чего возвращается на своё место. После выполнения команды последний боец не выходит из строя и не говорит «Расчёт окончен».</p>
+
+          <div class="clause"><b>6.5.</b> Выполнение команды «По порядку номеров, рассчитайсь»:</div>
+          <p class="small">При выполнении строевой команды «По порядку номеров, рассчитайсь» правостоящий боец поворачивается к левостоящему бойцу и произносит свой номер, после чего возвращается на своё место. После выполнения команды последний боец выходит из строя и говорит «Расчёт окончен».</p>
+
+          <div class="pg-num">22</div>
+        </div>
+      </div>
+
+      <!-- ================= ЛИСТ 11 : СТР. 23 (СТАТЬЯ 7) / СТР. 24 (СТАТЬЯ 8) ================= -->
+      <div class="leaf">
+        <div class="face front page">
+          <div class="pg-head">
+            <span class="gd">GD</span>
+            <span>Устав · Великая Германия</span>
+          </div>
+
+          <h1>Статья 7</h1>
+          <h2>Подразделения дивизии</h2>
+
+          <p class="small">Для перехода к статье соответствующего подразделения нажмите на его эмблему.</p>
+
+          <div class="unit-grid">
+            <a class="unit-card" href="#" data-goto="12">
+              <svg class="unit-emblem" viewBox="0 0 100 100" aria-hidden="true">
+                <circle cx="50" cy="50" r="44" fill="#1e211d" stroke="#b09a5e" stroke-width="3"/>
+                <path d="M28 62 L50 24 L72 62" fill="none" stroke="#e2d5ab" stroke-width="5" stroke-linecap="round"/>
+                <text x="50" y="82" text-anchor="middle" fill="#b09a5e" font-size="16" font-family="Georgia,serif" font-weight="700">GR</text>
+              </svg>
+              <span class="unit-name">Гренадерский полк<br>«Великая Германия»</span>
+            </a>
+
+            <a class="unit-card" href="#" data-goto="13">
+              <svg class="unit-emblem" viewBox="0 0 100 100" aria-hidden="true">
+                <circle cx="50" cy="50" r="44" fill="#1e211d" stroke="#b09a5e" stroke-width="3"/>
+                <rect x="30" y="38" width="40" height="24" rx="4" fill="none" stroke="#e2d5ab" stroke-width="5"/>
+                <line x1="50" y1="28" x2="50" y2="72" stroke="#b09a5e" stroke-width="4"/>
+                <text x="50" y="82" text-anchor="middle" fill="#b09a5e" font-size="16" font-family="Georgia,serif" font-weight="700">PZ</text>
+              </svg>
+              <span class="unit-name">Танковый полк<br>«Великая Германия»</span>
+            </a>
+
+            <a class="unit-card" href="#" data-goto="15">
+              <svg class="unit-emblem" viewBox="0 0 100 100" aria-hidden="true">
+                <circle cx="50" cy="50" r="44" fill="#1e211d" stroke="#b09a5e" stroke-width="3"/>
+                <path d="M30 66 L50 30 L70 66" fill="none" stroke="#e2d5ab" stroke-width="5" stroke-linecap="round"/>
+                <circle cx="50" cy="30" r="5" fill="#b09a5e"/>
+                <text x="50" y="82" text-anchor="middle" fill="#b09a5e" font-size="14" font-family="Georgia,serif" font-weight="700">ART</text>
+              </svg>
+              <span class="unit-name">Артиллерийский полк<br>«Великая Германия»</span>
+            </a>
+
+            <a class="unit-card" href="#" data-goto="16">
+              <svg class="unit-emblem" viewBox="0 0 100 100" aria-hidden="true">
+                <circle cx="50" cy="50" r="44" fill="#1e211d" stroke="#b09a5e" stroke-width="3"/>
+                <path d="M34 36 L66 36 L66 64 L34 64 Z" fill="none" stroke="#e2d5ab" stroke-width="5"/>
+                <line x1="50" y1="36" x2="50" y2="64" stroke="#b09a5e" stroke-width="4"/>
+                <text x="50" y="82" text-anchor="middle" fill="#b09a5e" font-size="13" font-family="Georgia,serif" font-weight="700">GEND</text>
+              </svg>
+              <span class="unit-name">Жандармерия<br>дивизии</span>
+            </a>
+          </div>
+
+          <div class="pg-num">23</div>
+        </div>
+
+        <div class="face back page">
+          <div class="pg-head">
+            <span class="gd">GD</span>
+            <span>Устав · Великая Германия</span>
+          </div>
+
+          <h1>Статья 8</h1>
+          <h2>Гренадерский полк «Великая Германия»</h2>
+
+          <div class="clause"><b>8.1.1.</b> Гренадерский полк «Великая Германия» выполнял задачи по прорыву обороны противника и удержанию ключевых позиций, действуя в тесной связке с танками. Как моторизованная пехота, он должен был быстро следовать за танковыми клиньями, закреплять захваченные рубежи и отражать контратаки.</div>
+
+          <div class="clause"><b>8.1.2. История.</b> Полк сформировали 12 июня 1939 года на базе Берлинского караульного полка (Wachregiment Berlin), и до лета 1941 года это был старейший и самый титулованный полк вермахта — не считая «Лейбштандарта» СС, с которым его часто путают.</div>
+
+          <p class="small">Накануне кампании во Франции полк усилили: в каждом батальоне завели роту лёгких пехотных орудий, из противотанковой и рот тяжёлого оружия сформировали батальон тяжёлого вооружения, а полку придали 16-ю роту штурмовых орудий — она получила новейшие StuG III Ausf. B, которые тогда только проходили войсковые испытания.</p>
+
+          <div class="pg-num">24</div>
+        </div>
+      </div>
+
+      <!-- ================= ЛИСТ 12 : СТР. 25 / СТР. 26 (СТАТЬЯ 8 ПРОДОЛЖЕНИЕ) ================= -->
+      <div class="leaf">
+        <div class="face front page">
+          <div class="pg-head">
+            <span class="gd">GD</span>
+            <span>Устав · Великая Германия</span>
+          </div>
+
+          <p class="small">К концу 1940 года в полку было уже шесть батальонов плюс артиллерийский дивизион, рота штурмовых орудий и автотранспортный батальон — по силе это была фактически бригада.</p>
+          <p class="small">Именно из этих излишков в апреле 1942-го развернули дивизию: ядро «старого» полка стало 1-м гренадерским, а «свежую» кровь — 2-й фузилерский полк — собирали из отдельных рот и людей старого полка плюс пополнений со стороны.</p>
+
+          <div class="clause"><b>8.1.3. Специализации.</b></div>
+
+          <p class="small"><b>Автоматчик.</b> Задача — создание высокой плотности огня на ближних дистанциях: зачистка окопов, бой в населённых пунктах и лесах, прикрытие выдвижения пулемётчика. Обучение включало стрельбу навскидку, ведение огня короткими очередями и быструю смену позиции. Ближе к концу войны, с появлением Sturmgewehr 44, часть солдат получила полноценные автоматы.</p>
+
+          <p class="small"><b>Разведчик.</b> Задача — уничтожение командного состава, связных, наблюдателей и расчётов пулемётов противника, а также срыв работы снабжения и связи на переднем крае. Обучение включало маскировку (камуфляж, выбор позиции с учётом тени и фона, оборудование «гнезда»), точную стрельбу на дальние дистанции (до 400–600 метров из Kar98k с оптикой), наблюдение и определение целей по внешнему виду — например, офицеров по фуражке, а пулемётчиков по характерной активности. Снайпер действовал автономно или в паре с наблюдателем, часто менял позицию после 2–3 выстрелов, чтобы не быть накрытым миномётным огнём. В обороне именно снайперы «вычищали» подступы к позициям полка и сковывали перемещения противника.</p>
+
+          <div class="pg-num">25</div>
+        </div>
+
+        <div class="face back page">
+          <div class="pg-head">
+            <span class="gd">GD</span>
+            <span>Устав · Великая Германия</span>
+          </div>
+
+          <p class="small"><b>Пулемётчик.</b> Пулемёт был ядром тактики немецкого пехотного отделения — вокруг MG 34/42 строился весь бой. В «Великой Германии» на каждый расчёт выделялся самый опытный и физически крепкий солдат, который носил оружие и вёл огонь. Обучение включало выбор позиции с учётом секторов обстрела.</p>
+
+          <p class="small"><b>Бронебойщик.</b> Задача бронебойщика — поражение бронетехники противника из засад на ближних дистанциях. На вооружении состояли противотанковые ружья (Panzerbüchse 39), а позднее — фаустпатроны и Panzerschreck. Обучение включало знание уязвимых зон танков, выбор позиции с фланга, маскировку и быструю смену укрытия после выстрела. Эффективность зависела от дисциплины: один точный выстрел в борт часто был ценнее нескольких поспешных в лоб.</p>
+
+          <div class="doc-links">
+            <b>Документы Гренадерского полка:</b><br>
+            1) <a href="https://docs.google.com/document/d/1I3RtEXBxHvHT8f5VEAVum6Zfv5NCF6jjewu5YBWLRlc/edit?usp=sharing" target="_blank" rel="noopener">docs.google.com/document/d/1I3RtEXBxHvHT8f5VEAVum6Zfv5NCF6jjewu5YBWLRlc</a><br>
+            2) <a href="https://docs.google.com/document/d/1pIneo20Sn0_9Cw_aqRE9se_iIFf72AqchaSbJDeK8Yk/edit?usp=drivesdk" target="_blank" rel="noopener">docs.google.com/document/d/1pIneo20Sn0_9Cw_aqRE9se_iIFf72AqchaSbJDeK8Yk</a><br>
+            3) <a href="https://docs.google.com/document/d/199oCH3OK_EouBP3JYzNYz_zkqQFejw5a2BWlNFifUFk/edit?usp=drivesdk" target="_blank" rel="noopener">docs.google.com/document/d/199oCH3OK_EouBP3JYzNYz_zkqQFejw5a2BWlNFifUFk</a><br>
+            4) <a href="https://docs.google.com/document/d/1XqV5_bCqBQK__qcUW8MjNKPo268ZIXzLkjAh6x1f2Xg/edit?tab=t.0" target="_blank" rel="noopener">docs.google.com/document/d/1XqV5_bCqBQK__qcUW8MjNKPo268ZIXzLkjAh6x1f2Xg</a><br>
+            5) <a href="https://docs.google.com/document/d/1fGhyMGKWjBRGa6t3RHZsCoRDLSXhkwGxNkFLetn1I7E/edit?usp=sharing" target="_blank" rel="noopener">docs.google.com/document/d/1fGhyMGKWjBRGa6t3RHZsCoRDLSXhkwGxNkFLetn1I7E</a>
+          </div>
+
+          <div class="pg-num">26</div>
+        </div>
+      </div>
+
+      <!-- ================= ЛИСТ 13 : СТР. 27 / СТР. 28 (СТАТЬЯ 9) ================= -->
+      <div class="leaf">
+        <div class="face front page">
+          <div class="pg-head">
+            <span class="gd">GD</span>
+            <span>Устав · Великая Германия</span>
+          </div>
+
+          <h1>Статья 9</h1>
+          <h2>Танковый полк «Великая Германия»</h2>
+
+          <div class="clause"><b>9.1.1.</b> Танковый полк «Великая Германия» был самым мощным полком вермахта и действовал как бронированный таран дивизии, взламывая оборону и отражая контрудары. В его составе были батальоны «Пантер» для борьбы с бронетехникой, Pz.IV для поддержки пехоты и «Тигров» для прорыва укреплений. В наступлении полк наносил сосредоточенный удар, рассекая фронт, а в обороне — контрударами уничтожал вклинившиеся советские танки. Танки всегда шли в связке с мотопехотой на бронетранспортёрах, обеспечивая взаимное прикрытие. Такая тактика делала полк ключевой силой дивизии на самых опасных участках фронта.</div>
+
+          <div class="clause"><b>9.1.2. История.</b> Зародился как отдельный танковый батальон (Panzertruppe GD), полученный при развёртывании дивизии весной 1942 года.</div>
+
+          <p class="small">19 мая 1943 года, при переименовании дивизии в панцер-гренадерскую, развёрнут в полк полного состава: получил II батальон с «Пантерами» и III батальон тяжёлых танков «Тигр».</p>
+
+          <div class="pg-num">27</div>
+        </div>
+
+        <div class="face back page">
+          <div class="pg-head">
+            <span class="gd">GD</span>
+            <span>Устав · Великая Германия</span>
+          </div>
+
+          <p class="small">«Тигры» при этом считались частью дивизии лишь до 1944 года: тяжёлый батальон выводили из состава и подчиняли штабу корпуса. В боевом расписании на 1944 год полк имел «Пантеры», «Тигры», Pz.IV и командирские машины.</p>
+
+          <div class="clause"><b>9.1.3. Специализации.</b></div>
+
+          <p class="small"><b>Танкист.</b> Экипаж танка в «Великой Германии» состоял из пяти человек, и каждый имел строго определённые обязанности. Командир наблюдал за полем боя, выбирал цели и координировал действия с пехотой и другими танками. Наводчик наводил орудие и вёл огонь, заряжающий подавал снаряды и следил за их расходом. Механик-водитель управлял машиной, выбирал маршрут и укрытия, а радист поддерживал связь, вёл огонь из курсового пулемёта и помогал наблюдать за правым бортом. Обучение включало слаженность экипажа, быструю смену позиции после выстрела и действия при повреждении — экипаж должен был уметь покинуть горящую машину и продолжить бой в пешем строю.</p>
+
+          <div class="pg-num">28</div>
+        </div>
+      </div>
+
+      <!-- ================= ЛИСТ 14 : СТР. 29 (СТАТЬЯ 9 ОКОНЧАНИЕ) / СТР. 30 (СТАТЬЯ 10) ================= -->
+      <div class="leaf">
+        <div class="face front page">
+          <div class="pg-head">
+            <span class="gd">GD</span>
+            <span>Устав · Великая Германия</span>
+          </div>
+
+          <p class="small"><b>Сапёр-инженер.</b> Их основная задача — обеспечение мобильности своих войск и ограничение мобильности противника: разминирование проходов, прокладка маршрутов через инженерные заграждения, подрыв мостов и укреплений, оборудование переправ. В наступлении сапёры шли впереди танков, расчищая минные поля и уничтожая долговременные огневые точки зарядами и огнемётами. Обучение включало минно-подрывное дело, работу с взрывчаткой, наведение переправ и штурмовую тактику в связке с пехотой и танками.</p>
+
+          <p class="small"><b>Огнемётчик.</b> Огнемётчики в «Великой Германии» применялись в составе сапёрных штурмовых групп для уничтожения укреплённых огневых точек, бункеров и окопов, которые невозможно было подавить артиллерией или пулемётным огнём. На вооружении состояли ранцевые огнемёты (Flammenwerfer 35/41), дававшие выброс пламени на 25–30 метров. Задача огнемётчика — под прикрытием пехоты и дымовой завесы приблизиться на дистанцию выстрела и «выжечь» гарнизон дота или окопа. Обучение включало работу с взрывоопасной смесью, быструю смену позиции после выброса (огнемётчик был приоритетной целью противника) и взаимодействие с сапёрами, которые подрывали то, что не удалось сжечь.</p>
+
+          <div class="doc-links">
+            <b>Документы Танкового полка:</b><br>
+            1) <a href="https://docs.google.com/document/d/18lOWzVNRuttwPTXhTghm-e9uFQtKrtMhZex1-pBHl0w/edit?tab=t.0" target="_blank" rel="noopener">docs.google.com/document/d/18lOWzVNRuttwPTXhTghm-e9uFQtKrtMhZex1-pBHl0w</a><br>
+            2) <a href="https://docs.google.com/document/d/1YkLKTx7byrJOaPIAOOd3-KoteHvt-4YnQ-76B6fR1Go/edit?tab=t.0" target="_blank" rel="noopener">docs.google.com/document/d/1YkLKTx7byrJOaPIAOOd3-KoteHvt-4YnQ-76B6fR1Go</a><br>
+            3) <a href="https://docs.google.com/document/d/1v79DxOVUaWA6Ain0mSdzarYuG-NtvoM-Mos4l0kMysE/edit?tab=t.0" target="_blank" rel="noopener">docs.google.com/document/d/1v79DxOVUaWA6Ain0mSdzarYuG-NtvoM-Mos4l0kMysE</a><br>
+            4) <a href="https://docs.google.com/document/d/1AtKdo3xVm7CogCv62rAEf-OCcF77Rg-dob8uxZZjo24/edit?tab=t.0" target="_blank" rel="noopener">docs.google.com/document/d/1AtKdo3xVm7CogCv62rAEf-OCcF77Rg-dob8uxZZjo24</a><br>
+            5) <a href="https://docs.google.com/document/d/1VLaaoT1cKMzVXqreGhTwTmpT0xeSkxwkEsfEfUQH214/edit?tab=t.0" target="_blank" rel="noopener">docs.google.com/document/d/1VLaaoT1cKMzVXqreGhTwTmpT0xeSkxwkEsfEfUQH214</a><br>
+            6) <a href="https://docs.google.com/document/d/1703MtoyXyMsV3M3vVBqlPq9xqfN3mY0_tTJ-5Vjj55Y/edit?tab=t.0#heading=h.l0xxz9pmdlk" target="_blank" rel="noopener">docs.google.com/document/d/1703MtoyXyMsV3M3vVBqlPq9xqfN3mY0_tTJ-5Vjj55Y</a>
+          </div>
+
+          <div class="pg-num">29</div>
+        </div>
+
+        <div class="face back page">
+          <div class="pg-head">
+            <span class="gd">GD</span>
+            <span>Устав · Великая Германия</span>
+          </div>
+
+          <h1>Статья 10</h1>
+          <h2>Артиллерийский полк «Великая Германия»</h2>
+
+          <div class="clause"><b>10.1.1.</b> Артиллерийский полк «Великая Германия» был главной огневой силой дивизии, обеспечивая поддержку пехоты и танков на всех этапах боя. Задача полка включала подавление батарей противника, разрушение укреплений, постановку дымовых завес и создание огневого вала перед наступлением. В обороне артиллеристы наносили удары по наступающим танкам и пехоте, а также вели контрбатарейную борьбу. Особенностью полка было наличие бронированных наблюдательных батарей, которые двигались вместе с передовыми частями и корректировали огонь с переднего края.</div>
+
+          <div class="clause"><b>10.1.2. История.</b> Самостоятельной артиллерии полк не имел изначально. В 1940 году, после французской кампании, полку «Великая Германия» придали моторизованный тяжёлый артиллерийский дивизион — с ним полк по штату соответствовал уже бригаде.</div>
+
+          <div class="pg-num">30</div>
+        </div>
+      </div>
+
+      <!-- ================= ЛИСТ 15 : СТР. 31 (СТАТЬЯ 10 ОКОНЧАНИЕ) / СТР. 32 (СТАТЬЯ 11) ================= -->
+      <div class="leaf">
+        <div class="face front page">
+          <div class="pg-head">
+            <span class="gd">GD</span>
+            <span>Устав · Великая Германия</span>
+          </div>
+
+          <p class="small">К концу 1940 года в составе полка числилось шесть батальонов и артиллерийский дивизион.</p>
+          <p class="small">Полноценный полк появился в апреле 1942 года, когда на базе полка развернули одноимённую моторизованную дивизию: вместе с танковым батальоном и штурмовыми орудиями в состав добавили усиленную артиллерию.</p>
+
+          <div class="clause"><b>10.1.3. Специализации.</b></div>
+
+          <p class="small"><b>Артиллерист.</b> Расчёты буксируемых 150-мм и 210-мм гаубиц выполняли основную огневую работу: контрбатарейную борьбу, разрушение укреплений, постановку дымовых завес и сопровождение атак огневым валом. Орудия перемещались с помощью тягачей (полугусеничных Sd.Kfz. 10 или грузовиков), что делало батареи уязвимыми при смене позиций. В наступлении дивизионная артиллерия действовала в передовых порядках, поддерживая пехоту «огнём и колёсами».</p>
+
+          <p class="small"><b>Артиллерист САУ.</b> Самоходная артиллерия «Великой Германии» была представлена установками «Wespe» (105-мм на шасси Pz.II). Их главная тактика — дать залп и немедленно сменить позицию, не дожидаясь ответного огня, поскольку броня защищала лишь от осколков и пуль.</p>
+
+          <div class="doc-links">
+            <b>Документы Артиллерийского полка:</b><br>
+            1) <a href="https://docs.google.com/document/d/1tF7vX_5JnY-C1oHT2JWiyb5dIkNwNBXbaoZN0lhljAM/edit?tab=t.0" target="_blank" rel="noopener">docs.google.com/document/d/1tF7vX_5JnY-C1oHT2JWiyb5dIkNwNBXbaoZN0lhljAM</a><br>
+            2) <a href="https://docs.google.com/document/d/1PwESYAKrEmsLa0LpBzl85feTMLAiOw_v/edit?usp=sharing&amp;ouid=105913362585670817467&amp;rtpof=true&amp;sd=true" target="_blank" rel="noopener">docs.google.com/document/d/1PwESYAKrEmsLa0LpBzl85feTMLAiOw_v</a><br>
+            3) <a href="https://docs.google.com/document/d/1RWxE2iWthlwgBMb0Pu0OQpGC7LEfRazr/edit?usp=sharing&amp;ouid=105913362585670817467&amp;rtpof=true&amp;sd=true" target="_blank" rel="noopener">docs.google.com/document/d/1RWxE2iWthlwgBMb0Pu0OQpGC7LEfRazr</a>
+          </div>
+
+          <div class="pg-num">31</div>
+        </div>
+
+        <div class="face back page">
+          <div class="pg-head">
+            <span class="gd">GD</span>
+            <span>Устав · Великая Германия</span>
+          </div>
+
+          <h1>Статья 11</h1>
+          <h2>Жандармерия дивизии «Великая Германия»</h2>
+
+          <p class="small">Жандармерия в дивизии «Великая Германия» учреждена приказом штаба дивизии №9.</p>
+
+          <p class="small">Согласно распоряжению начальника штаба дивизии «Великая Германия» от 29.11.1944, за жандармерией закреплены следующие обязанности и полномочия:</p>
+
+          <div class="clause"><b>Жандарм обязан:</b></div>
+          <ol class="tight">
+            <li>Следить за соблюдением на воинской части требований НПА, Техники Безопасности, требований общевоинского и внутреннего уставов.</li>
+            <li>Предотвращать правонарушения военнослужащих.</li>
+            <li>Осуществлять отлов дезертировавших и самовольно оставивших часть военнослужащих.</li>
+            <li>Помогать командному составу в поддержании порядка на территории части.</li>
+            <li>Глава жандармерии обязан следить за качественным несением суточного наряда.</li>
+          </ol>
+
+          <div class="pg-num">32</div>
+        </div>
+      </div>
+
+      <!-- ================= ЛИСТ 16 : СТР. 33 / СТР. 34 (СТАТЬЯ 11 ПРОДОЛЖЕНИЕ) ================= -->
+      <div class="leaf">
+        <div class="face front page">
+          <div class="pg-head">
+            <span class="gd">GD</span>
+            <span>Устав · Великая Германия</span>
+          </div>
+
+          <div class="clause"><b>Жандарм наделен полномочиями:</b></div>
+          <ol class="tight">
+            <li>Задержания лиц с целью передачи его ПО.</li>
+            <li>Задержания лиц с целью применения к нему дисциплинарных мер.</li>
+            <li>Организация пеших патрулей по территории и вокруг территории воинской части (в соответствии с Уставом).</li>
+            <li>Выдавать следующие меры дисциплинарного наказания — предупреждение, задержание с сопровождением в КПЗ (срок до 30 минут), превентивный арест до выяснения обстоятельств на срок до 10 минут, задержание с передачей ПО.</li>
+            <li>В полевых условиях на границе конфликта жандармерия имеет права применения высшей меры наказания.</li>
+          </ol>
+
+          <div class="pg-num">33</div>
+        </div>
+
+        <div class="face back page">
+          <div class="pg-head">
+            <span class="gd">GD</span>
+            <span>Устав · Великая Германия</span>
+          </div>
+
+          <ol class="tight" start="6">
+            <li>С санкции командования проводить расследование в отношении любого военнослужащего.</li>
+            <li>С санкции ГШВ имеет право проводить расследование в отношении любого офицера и военнослужащего.</li>
+            <li>Глава жандармерии имеет право выдавать выговор любому военнослужащему.</li>
+            <li>Глава жандармерии наделен правами разводящего суточного наряда и ответственного за несение службы, в связи с этим имеет право снимать любого военнослужащего с его наряда в случае необходимости.</li>
+          </ol>
+
+          <div class="pg-num">34</div>
+        </div>
+      </div>
+
+      <!-- ================= ЛИСТ 17 : СТР. 35 / СТР. 36 (СТАТЬЯ 12) ================= -->
+      <div class="leaf">
+        <div class="face front page">
+          <div class="pg-head">
+            <span class="gd">GD</span>
+            <span>Устав · Великая Германия</span>
+          </div>
+
+          <h1>Статья 12</h1>
+          <h2>Ремонт техники (RP-отыгровки)</h2>
+
+          <div class="clause"><b>12.1. Проверка двигателя.</b> Экипаж проверяет двигатель на наличие неисправностей.</div>
+          <p class="small">
+            /me подходит к задней части танка и осматривает люк двигателя.<br>
+            /it люк покрыт пылью, но выглядит целым.<br>
+            /me открывает люк двигателя с помощью рычага.<br>
+            /it двигатель слегка дымит.<br>
+            /me берёт фонарик и проверяет внутренности двигателя.<br>
+            /it уровень масла в норме, но одно крепление ослабло.<br>
+            /me достаёт гаечный ключ и подтягивает крепление.<br>
+            /it дым прекращается.<br>
+            /me закрывает люк двигателя.
+          </p>
+
+          <div class="clause"><b>12.2. Чистка ствола орудия.</b> Экипаж чистит ствол после боя.</div>
+          <p class="small">
+            /me подходит к стволу танка и осматривает его.<br>
+            /it ствол покрыт сажей от выстрелов.<br>
+            /me берёт длинную щётку и растворитель.<br>
+            /me начинает чистить ствол, двигая щётку вперёд-назад.<br>
+            /it сажа постепенно сходит.<br>
+            /me протирает ствол тряпкой.<br>
+            /it ствол снова блестит.<br>
+            /me убирает инструменты в ящик.
+          </p>
+
+          <div class="pg-num">35</div>
+        </div>
+
+        <div class="face back page">
+          <div class="pg-head">
+            <span class="gd">GD</span>
+            <span>Устав · Великая Германия</span>
+          </div>
+
+          <div class="clause"><b>12.3. Ремонт гусениц.</b> Экипаж устраняет повреждение гусеницы.</div>
+          <p class="small">
+            /me приседает и осматривает гусеницы танка.<br>
+            /it одно звено гусеницы треснуло.<br>
+            /me достаёт инструменты и запасное звено.<br>
+            /me снимает повреждённое звено с помощью молотка и рычага.<br>
+            /it старое звено снято.<br>
+            /me устанавливает новое звено и закрепляет его болтами.<br>
+            /it гусеница снова целая.
+          </p>
+
+          <div class="clause"><b>12.4. Заправка топливом.</b> Экипаж заправляет танк перед выездом.</div>
+          <p class="small">
+            /me подходит к топливному баку с канистрой в руках.<br>
+            /it бак почти пуст.<br>
+            /me открывает крышку бака.<br>
+            /me вставляет шланг из канистры и начинает заливать топливо.<br>
+            /it топливо льётся в бак с лёгким бульканьем.<br>
+            /me следит за уровнем топлива.<br>
+            /it бак полон.<br>
+            /me закрывает крышку бака и убирает канистру.
+          </p>
+
+          <div class="pg-num">36</div>
+        </div>
+      </div>
+
+      <!-- ================= ЛИСТ 18 : СТР. 37 (СТАТЬЯ 12 ОКОНЧАНИЕ) / СТР. 38 (СТАТЬЯ 13) ================= -->
+      <div class="leaf">
+        <div class="face front page">
+          <div class="pg-head">
+            <span class="gd">GD</span>
+            <span>Устав · Великая Германия</span>
+          </div>
+
+          <div class="clause"><b>12.5. Проверка боеприпасов.</b> Экипаж проверяет и пополняет запас снарядов.</div>
+          <p class="small">
+            /me открывает отсек для боеприпасов.<br>
+            /it в отсеке осталось 5 снарядов.<br>
+            /me достаёт ящик с новыми снарядами.<br>
+            /me аккуратно загружает снаряды в отсек.<br>
+            /it отсек заполнен до 15 снарядов.<br>
+            /me закрывает отсек.
+          </p>
+
+          <div class="pg-num">37</div>
+        </div>
+
+        <div class="face back page">
+          <div class="pg-head">
+            <span class="gd">GD</span>
+            <span>Устав · Великая Германия</span>
+          </div>
+
+          <h1>Статья 13</h1>
+          <h2>Заключительные положения</h2>
+
+          <div class="clause"><b>13.1.</b> Настоящий Устав является основным документом, регламентирующим внутренний порядок, дисциплину и субординацию в рядах дивизии «Великая Германия».</div>
+          <div class="clause"><b>13.2.</b> Знание и соблюдение Устава обязательно для каждого военнослужащего независимо от занимаемого звания и должности.</div>
+          <div class="clause"><b>13.3.</b> Незнание Устава не освобождает военнослужащего от ответственности за его нарушение.</div>
+          <div class="clause"><b>13.4.</b> Изменения и дополнения в Устав вносятся командным составом дивизии в установленном порядке.</div>
+
+          <div class="note">
+            <b>Примечание.</b> Положения о дежурно-вахтенной службе, строевой подготовке,
+            полковой структуре и RP-отыгровках применяются как дополнение к настоящему Уставу
+            и обязательны для исполнения в служебное время.
+          </div>
+
+          <div class="pg-num">38</div>
+        </div>
+      </div>
+
+      <!-- ================= ЛИСТ 19 : СТР. 39 (ПРИСЯГА) / ЗАДНЯЯ ОБЛОЖКА ================= -->
+      <div class="leaf">
+        <div class="face front page">
+          <div class="pg-head">
+            <span class="gd">GD</span>
+            <span>Устав · Великая Германия</span>
+          </div>
+
+          <h1>Присяга</h1>
+          <h2>Военнослужащего дивизии</h2>
+
+          <div class="quote" style="text-align:left; font-size:1em; line-height:1.55;">
+            «Я обязуюсь служить верно и честно, беспрекословно подчиняться приказам
+            командования, строго соблюдать настоящий Устав, дорожить товариществом
+            и защищать товарищей и Родину».
+          </div>
+
+          <div class="ps">
+            P.S. Главный разработчик устава — Otto Rosenkrantz / Discord — @qazwsxert<br>
+            Главный редактор и дизайнер устава — Erwin von Eberhard / Discord — @shotgunraysn
+          </div>
+
+          <div class="pg-num">39</div>
+        </div>
+
+        <div class="face back back-face">
+          <div class="emblem">
+            <img
+              src="https://commons.wikimedia.org/wiki/Special:FilePath/%E2%80%9EGro%C3%9Fdeutschland%E2%80%9D-Division_%28Wehrmacht%29.svg"
+              alt="Эмблема дивизии «Великая Германия»"
+            />
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <div class="controls">
+    <button id="prev" aria-label="Предыдущая страница">‹</button>
+    <span id="indicator">0 / 20</span>
+    <button id="next" aria-label="Следующая страница">›</button>
+  </div>
+
+  <div class="hint">Потяните страницу за край, чтобы перелистнуть</div>
+
+</div>
+
+<script>
+(function () {
+  const book      = document.getElementById('book');
+  const bookWrap  = document.getElementById('bookWrap');
+  const leaves    = Array.from(book.querySelectorAll('.leaf'));
+  const indicator = document.getElementById('indicator');
+  const btnPrev   = document.getElementById('prev');
+  const btnNext   = document.getElementById('next');
+  const tocButtons = Array.from(document.querySelectorAll('#toc button'));
+  const N         = leaves.length;
+
+  // 1. Оборачиваем содержимое страниц в .page внутри .scroller
+  document.querySelectorAll('.face.page').forEach(function (face) {
+    const paper = document.createElement('div');
+    paper.className = 'page';
+    while (face.firstChild) paper.appendChild(face.firstChild);
+    face.classList.remove('page');
+    face.classList.add('scroller');
+    face.appendChild(paper);
+  });
+
+  let current = 0;
+  let pending = null; // pointerdown зафиксирован, ждём порога
+  let drag    = null; // активное перелистывание
+
+  function scrollPagesToTop() {
+    document.querySelectorAll('.scroller').forEach(function (p) { p.scrollTop = 0; });
+  }
+
+  function render() {
+    leaves.forEach(function (leaf, i) {
+      const flipped = i < current;
+      leaf.style.transform = 'rotateY(' + (flipped ? -180 : 0) + 'deg)';
+      leaf.style.zIndex = flipped ? (1000 + i) : (1000 + (N - i));
+    });
+
+    let shift = 0;
+    if (current === 0) shift = -0.5;
+    else if (current === N) shift = 0.5;
+    bookWrap.style.transform = 'translateX(calc(var(--pw) * ' + shift + '))';
+
+    indicator.textContent = current + ' / ' + N;
+    btnPrev.disabled = current === 0;
+    btnNext.disabled = current === N;
+
+    tocButtons.forEach(function (btn) {
+      btn.classList.toggle('active', parseInt(btn.dataset.goto, 10) === current);
+    });
+
+    scrollPagesToTop();
+  }
+
+  function goForward() { if (current < N) { current++; render(); } }
+  function goBackward(){ if (current > 0) { current--; render(); } }
+
+  btnNext.addEventListener('click', goForward);
+  btnPrev.addEventListener('click', goBackward);
+
+  tocButtons.forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      const target = parseInt(btn.dataset.goto, 10);
+      if (isNaN(target)) return;
+      current = Math.max(0, Math.min(N, target));
+      render();
+    });
+  });
+
+  document.querySelectorAll('.page a[data-goto]').forEach(function (link) {
+    link.addEventListener('click', function (e) {
+      e.preventDefault();
+      e.stopPropagation();
+      const target = parseInt(link.dataset.goto, 10);
+      if (isNaN(target)) return;
+      current = Math.max(0, Math.min(N, target));
+      render();
+    });
+  });
+
+  window.addEventListener('keydown', function (e) {
+    if (e.key === 'ArrowRight' || e.key === 'PageDown') { goForward(); e.preventDefault(); }
+    if (e.key === 'ArrowLeft'  || e.key === 'PageUp')   { goBackward(); e.preventDefault(); }
+  });
+
+  // ---------- Геометрия: какой скроллер виден под курсором ----------
+  function sideOf(clientX) {
+    const rect = book.getBoundingClientRect();
+    return clientX < rect.left + rect.width / 2 ? 'left' : 'right';
+  }
+
+  function getVisibleScroller(clientX) {
+    const side = sideOf(clientX);
+    if (side === 'left') {
+      if (current <= 0) return null;
+      const f = leaves[current - 1].querySelector('.face.back');
+      return (f && f.classList.contains('scroller')) ? f : null;
+    }
+    if (current >= N) return null;
+    const f = leaves[current].querySelector('.face.front');
+    return (f && f.classList.contains('scroller')) ? f : null;
+  }
+
+  // ---------- Колесо мыши: прокрутка текущей страницы ----------
+  book.addEventListener('wheel', function (e) {
+    const sc = getVisibleScroller(e.clientX);
+    if (!sc) return;
+
+    const max = sc.scrollHeight - sc.clientHeight;
+    if (max <= 0) return;
+
+    let dy = e.deltaY;
+    if (e.deltaMode === 1) dy *= 16;
+    else if (e.deltaMode === 2) dy *= sc.clientHeight;
+
+    const before = sc.scrollTop;
+    sc.scrollTop = Math.max(0, Math.min(max, before + dy));
+
+    e.preventDefault();
+  }, { passive: false });
+
+  // ---------- Перелистывание перетаскиванием ----------
+  const DRAG_THRESHOLD = 8;
+
+  book.addEventListener('pointerdown', function (e) {
+    if (e.button !== undefined && e.button !== 0) return;
+    if (e.target.closest && e.target.closest('a, button, input, textarea')) return;
+
+    const side = sideOf(e.clientX);
+    let dir, idx;
+    if (side === 'right') {
+      if (current >= N) return;
+      dir = 'fwd'; idx = current;
+    } else {
+      if (current <= 0) return;
+      dir = 'bwd'; idx = current - 1;
+    }
+
+    const rect = book.getBoundingClientRect();
+    const half = rect.width / 2;
+
+    pending = {
+      pointerId: e.pointerId,
+      startX: e.clientX,
+      startY: e.clientY,
+      dir: dir,
+      idx: idx,
+      span: half * 0.85,
+      leaf: leaves[idx]
+    };
+
+    if (e.pointerType === 'mouse') e.preventDefault();
+  });
+
+  window.addEventListener('pointermove', function (e) {
+    if (drag) {
+      if (e.pointerId !== drag.pointerId) return;
+      const dx = e.clientX - drag.startX;
+      let rot = drag.dir === 'fwd'
+        ? (180 * dx) / drag.span
+        : -180 + (180 * dx) / drag.span;
+      rot = Math.max(-180, Math.min(0, rot));
+      drag.rot = rot;
+      drag.leaf.style.transform = 'rotateY(' + rot + 'deg)';
+      return;
+    }
+
+    if (!pending || e.pointerId !== pending.pointerId) return;
+
+    const dx = e.clientX - pending.startX;
+    const dy = e.clientY - pending.startY;
+
+    if (Math.abs(dx) > DRAG_THRESHOLD && Math.abs(dx) > Math.abs(dy)) {
+      drag = {
+        pointerId: pending.pointerId,
+        startX: pending.startX,
+        dir: pending.dir,
+        idx: pending.idx,
+        span: pending.span,
+        leaf: pending.leaf,
+        rot: pending.dir === 'fwd' ? 0 : -180
+      };
+
+      drag.leaf.classList.add('dragging');
+      drag.leaf.style.zIndex = 5000;
+      document.body.classList.add('dragging');
+
+      try { book.setPointerCapture(e.pointerId); } catch (_) {}
+      e.preventDefault();
+
+      let rot = drag.dir === 'fwd'
+        ? (180 * dx) / drag.span
+        : -180 + (180 * dx) / drag.span;
+      rot = Math.max(-180, Math.min(0, rot));
+      drag.rot = rot;
+      drag.leaf.style.transform = 'rotateY(' + rot + 'deg)';
+
+      pending = null;
+      return;
+    }
+
+    if (Math.abs(dy) > DRAG_THRESHOLD) pending = null;
+  });
+
+  function endPointer(e, isUp) {
+    if (drag && (!e || e.pointerId === drag.pointerId)) {
+      const leaf = drag.leaf;
+      const idx  = drag.idx;
+      const rot  = drag.rot;
+
+      leaf.classList.remove('dragging');
+      document.body.classList.remove('dragging');
+      void leaf.offsetWidth;
+
+      if (!isUp) {
+        drag = null;
+        render();
+        return;
+      }
+
+      const next = (rot <= -90) ? idx + 1 : idx;
+      drag = null;
+      current = next;
+      render();
+    }
+
+    if (pending && (!e || e.pointerId === pending.pointerId)) {
+      if (isUp) {
+        const next = (pending.dir === 'fwd') ? pending.idx + 1 : pending.idx;
+        pending = null;
+        current = next;
+        render();
+      } else {
+        pending = null;
+      }
+    }
+  }
+
+  window.addEventListener('pointerup',     function (e) { endPointer(e, true);  });
+  window.addEventListener('pointercancel', function (e) { endPointer(e, false); });
+
+  function fit() {
+    const vw = window.innerWidth;
+    const vh = window.innerHeight;
+    const toc = document.getElementById('toc');
+    const tocH = toc ? (toc.offsetHeight + 16) : 0;
+
+    let pw = Math.min(430, (vw - 40) / 2);
+    let ph = pw * 1.55;
+
+    const maxH = vh - 150 - tocH;
+    if (ph > maxH) {
+      ph = maxH;
+      pw = ph / 1.55;
+    }
+
+    pw = Math.max(120, pw);
+    ph = Math.max(170, ph);
+
+    document.documentElement.style.setProperty('--pw', pw + 'px');
+    document.documentElement.style.setProperty('--ph', ph + 'px');
+  }
+
+  window.addEventListener('resize', fit);
+  fit();
+  render();
+})();
+</script>
+
+</body>
+</html>
